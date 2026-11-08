@@ -205,7 +205,7 @@ switch(lower(type)),
             %    conn_menu(regexprep(type,{'listboxbigblue','listbox'},{'pushbuttonwhite','pushbuttonblue'}),position+[max(.02,position(3)-.02) 0 .02-position(3) .03-position(4)],'',CONN_gui.delchar,['Removes selected ',lower(title)],['if isequal(conn_questdlg(''Are you sure you want to delete the selected ',lower(title),'?'','''',''Yes'',''No'',''Yes''),''Yes''), ',callback2{2},'; end'])];
             ht=[]; htonregion=[];
             if ~isempty(deblank(callback2{1})) % + button
-                ht(end+1)=conn_menu(regexprep(type,{'listboxbigblue','listboxbigwhite','listbox'},{'pushbuttonwhite','pushbuttonwhite','pushbuttonblue'}),position+[0 -.03 min(.02,position(3)-.02)-position(3) .025-position(4)],'',['+'],['Adds new ',regexprep(lower(title),{'s$','lyse$'},{'','lysis'})],callback2{1});
+                ht(end+1)=conn_menu(regexprep(type,{'listboxbigblue','listboxbigwhite','listbox'},{'pushbuttonwhite','pushbuttonwhite','pushbuttonblue'}),position+[0 -.03 min(.03,position(3)-.03)-position(3) .025-position(4)],'',['+'],['Adds new ',regexprep(lower(title),{'s$','lyse$'},{'','lysis'})],callback2{1});
                 set(ht(1),'userdata',h,'fontweight','bold','visible','on','fontsize',9+CONN_gui.font_offset);
             end
             if ~isempty(deblank(callback2{2})) % del button

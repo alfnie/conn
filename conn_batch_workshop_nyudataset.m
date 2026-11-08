@@ -210,8 +210,8 @@ else
 end
 batch.Setup.preprocessing.steps='default_mni';
 batch.Setup.preprocessing.sliceorder='interleaved (Siemens)';
-batch.Setup.done=1;
-batch.Setup.overwrite='Yes';                            
+batch.Setup.done=true;
+batch.Setup.overwrite=true;
 
 % uncomment the following 3 lines if you prefer to run one step at a time:
 % conn_batch(batch); % runs Preprocessing and Setup steps only
@@ -221,8 +221,8 @@ batch.Setup.overwrite='Yes';
 %% DENOISING step
 % CONN Denoising                                    % Default options (uses White Matter+CSF+realignment+scrubbing+conditions as confound regressors); see conn_batch for additional options 
 batch.Denoising.filter=[0.01, 0.1];                 % frequency filter (band-pass values, in Hz)
-batch.Denoising.done=1;
-batch.Denoising.overwrite='Yes';
+batch.Denoising.done=true;
+batch.Denoising.overwrite=true;
 
 % uncomment the following 3 lines if you prefer to run one step at a time:
 % conn_batch(batch); % runs Denoising step only
@@ -230,9 +230,10 @@ batch.Denoising.overwrite='Yes';
 % batch.filename=fullfile(cwd,'conn_NYU.mat');            % Existing conn_*.mat experiment name
 
 %% FIRST-LEVEL ANALYSIS step
-% CONN Analysis                                     % Default options (uses all ROIs in conn/rois/ as connectivity sources); see conn_batch for additional options 
-batch.Analysis.done=1;
-batch.Analysis.overwrite='Yes';
+% CONN Analysis                                     % run default analyses in new projects; see conn_batch for additional options 
+batch.Analysis.name={'SBC_networks','RRC_schaefer'};            % 
+batch.Analysis.done=true;
+batch.Analysis.overwrite=true;
 
 %% Run all analyses
 conn_batch(batch);

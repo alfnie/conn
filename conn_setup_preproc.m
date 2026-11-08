@@ -293,7 +293,7 @@ vdm_type=[];
 vdm_fmap=[];
 vdm_fmap_magnitudebeforephase=true;
 art_thresholds=[];
-art_useconservative=1;
+art_useconservative=2; % note: switched default to "Use conservative settings (95th percentiles in normative sample)"; set art_useconservative=1 for back-compatibility (97th percentiles)
 art_global_thresholds=[9 5 3];
 art_motion_thresholds=[2 .9 .5];
 art_global_threshold=art_global_thresholds(1+art_useconservative); % default art scan-to-scan global signal z-value thresholds

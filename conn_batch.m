@@ -514,7 +514,7 @@ function varargout=conn_batch(varargin)
 % 
 %    Analysis.done                  : 1/0: 0 defines fields only; 1 runs ANALYSIS processing steps [0]
 %    Analysis.overwrite             : (for done=1) 1/0: overwrites target files if they exist [1]
-%    Analysis.name                  : analysis name (identifying each set of independent analysis)
+%    Analysis.name                  : analysis name(s) (identifying each set of independent analysis)
 %                                     (alternatively sequential index identifying each set of independent analyses [1])
 %                      
 %    Analysis.measure               : connectivity measure used, 1 = 'correlation (bivariate)', 2 = 'correlation (semipartial)', 3 = 
@@ -1450,73 +1450,79 @@ if isfield(batch,'Analysis'),
 %         conn load;                      % loads existing conn_* project
 %         CONN_x.gui=1;
 %     end
-    if isfield(batch.Analysis,'sources')||~isfield(batch.Analysis,'measures'),
+    if isfield(batch.Analysis,'name')||isfield(batch.Analysis,'analysis_number'),
         if isfield(batch.Analysis,'name'), batch.Analysis.analysis_number=batch.Analysis.name; end
         if ~isfield(batch.Analysis,'analysis_number')||isempty(batch.Analysis.analysis_number),batch.Analysis.analysis_number=1; end
-        if ~isfield(batch.Analysis,'modulation')||isempty(batch.Analysis.modulation),batch.Analysis.modulation=0; end
-        if ~isfield(batch.Analysis,'measure')||isempty(batch.Analysis.measure),batch.Analysis.measure=1; end
-        if ~isfield(batch.Analysis,'weight')||isempty(batch.Analysis.weight),batch.Analysis.weight=2; end
-        if ~isfield(batch.Analysis,'type')||isempty(batch.Analysis.type),batch.Analysis.type=3; end
-        if ~isfield(batch.Analysis,'conditions'),batch.Analysis.conditions=[]; end
-        if iscell(batch.Analysis.analysis_number), batch.Analysis.analysis_number=char(batch.Analysis.analysis_number); end
-        if ischar(batch.Analysis.analysis_number)
-            ianalysis=strmatch(batch.Analysis.analysis_number,{CONN_x.Analyses.name},'exact');
-            if isempty(ianalysis), 
-                ianalysis=numel(CONN_x.Analyses)+1;
-                CONN_x.Analyses(ianalysis)=struct(...
-                 'name','SBC_01',...
-                 'sourcenames',{{}},...
-                 'regressors',	struct('names',{{}},'types',{{}},'deriv',{{}},'fbands',{{}},'dimensions',{{}}),...
-                 'type',3,...
-                 'measure',1,...
-                 'modulation',0,...
-                 'conditions',[],...
-                 'weight',2,...
-                 'sources',{{}});
-                %CONN_x.Analyses(ianalysis)=CONN_x.Analyses(end);
-                CONN_x.Analyses(ianalysis).name=batch.Analysis.analysis_number; 
-            end
-            batch.Analysis.analysis_number=ianalysis;
-        end
-        if ischar(batch.Analysis.weight)
+        if ischar(batch.Analysis.analysis_number), batch.Analysis.analysis_number={batch.Analysis.analysis_number}; end
+        %if ~isfield(batch.Analysis,'modulation')||isempty(batch.Analysis.modulation),batch.Analysis.modulation=0; end
+        %if ~isfield(batch.Analysis,'measure')||isempty(batch.Analysis.measure),batch.Analysis.measure=1; end
+        %if ~isfield(batch.Analysis,'weight')||isempty(batch.Analysis.weight),batch.Analysis.weight=2; end
+        %if ~isfield(batch.Analysis,'type')||isempty(batch.Analysis.type),batch.Analysis.type=3; end
+        %if ~isfield(batch.Analysis,'conditions'),batch.Analysis.conditions=[]; end
+        if isfield(batch.Analysis,'measure')&&~isempty(batch.Analysis.measure)&&ischar(batch.Analysis.weight)
             temp=strmatch(lower(batch.Analysis.weight),{'none','hrf','hanning'});
             if isempty(temp), error('unrecognized Analysis.weight %s',batch.Analysis.weight); end
             batch.Analysis.weight=temp;
         end
-        if ischar(batch.Analysis.measure)
+        if isfield(batch.Analysis,'measure')&&~isempty(batch.Analysis.measure)&&ischar(batch.Analysis.measure)
             temp=strmatch(lower(batch.Analysis.measure),{'correlation (bivariate)','correlation (semipartial)','regression (bivariate)','regression (multivariate)'});
             if isempty(temp), error('unrecognized Analysis.measure %s',batch.Analysis.measure); end
             batch.Analysis.measure=temp;
         end
-        if ischar(batch.Analysis.type)
+        if isfield(batch.Analysis,'type')&&~isempty(batch.Analysis.type)&&ischar(batch.Analysis.type)
             temp=strmatch(lower(batch.Analysis.type),{'roi-to-roi', 'seed-to-voxel', 'all'});
             if isempty(temp), error('unrecognized Analysis.type %s',batch.Analysis.type); end
             batch.Analysis.type=temp;
         end
-        CONN_x.Analysis=batch.Analysis.analysis_number;
-        CONN_x.Analyses(CONN_x.Analysis).modulation=batch.Analysis.modulation;
-        CONN_x.Analyses(CONN_x.Analysis).measure=batch.Analysis.measure;
-        CONN_x.Analyses(CONN_x.Analysis).weight=batch.Analysis.weight;
-        CONN_x.Analyses(CONN_x.Analysis).type=batch.Analysis.type;
-        CONN_x.Analyses(CONN_x.Analysis).conditions=batch.Analysis.conditions;
-        if ~isfield(batch.Analysis,'sources')||isempty(batch.Analysis.sources),
-            CONN_x.Analyses(CONN_x.Analysis).regressors.names={};
-        else
-            if ~isstruct(batch.Analysis.sources),
-                CONN_x.Analyses(CONN_x.Analysis).regressors.names=batch.Analysis.sources;
-                CONN_x.Analyses(CONN_x.Analysis).regressors.dimensions=repmat({1},size(batch.Analysis.sources));
-                CONN_x.Analyses(CONN_x.Analysis).regressors.deriv=repmat({0},size(batch.Analysis.sources));
-                CONN_x.Analyses(CONN_x.Analysis).regressors.types=repmat({'roi'},size(batch.Analysis.sources));
-                CONN_x.Analyses(CONN_x.Analysis).regressors.fbands=repmat({1},size(batch.Analysis.sources));
-            else
-                CONN_x.Analyses(CONN_x.Analysis).regressors.names=batch.Analysis.sources.names;
-                CONN_x.Analyses(CONN_x.Analysis).regressors.dimensions=batch.Analysis.sources.dimensions;
-                CONN_x.Analyses(CONN_x.Analysis).regressors.deriv=batch.Analysis.sources.deriv;
-                CONN_x.Analyses(CONN_x.Analysis).regressors.types=repmat({'roi'},size(batch.Analysis.sources.names));
-                if isfield(batch.Analysis.sources,'fbands')
-                    CONN_x.Analyses(CONN_x.Analysis).regressors.fbands=batch.Analysis.sources.fbands;
+        if iscell(batch.Analysis.analysis_number)
+            Ianalysis=[];
+            for nianalysis=1:numel(batch.Analysis.analysis_number)
+                ianalysis=strmatch(char(batch.Analysis.analysis_number{nianalysis}),{CONN_x.Analyses.name},'exact');
+                if isempty(ianalysis),
+                    ianalysis=numel(CONN_x.Analyses)+1;
+                    CONN_x.Analyses(ianalysis)=struct(...
+                        'name','',...
+                        'sourcenames',{{}},...
+                        'regressors',	struct('names',{{}},'types',{{}},'deriv',{{}},'fbands',{{}},'dimensions',{{}}),...
+                        'type',3,...
+                        'measure',1,...
+                        'modulation',0,...
+                        'conditions',[],...
+                        'weight',2,...
+                        'sources',{{}});
+                    %CONN_x.Analyses(ianalysis)=CONN_x.Analyses(end);
+                    CONN_x.Analyses(ianalysis).name=char(batch.Analysis.analysis_number{nianalysis});
+                end
+                Ianalysis(nianalysis)=ianalysis(1);
+            end
+            batch.Analysis.analysis_number=Ianalysis;
+        end
+        for ianalysis=reshape(batch.Analysis.analysis_number,1,[]),
+            CONN_x.Analysis=ianalysis;
+            if isfield(batch.Analysis,'modulation')&&~isempty(batch.Analysis.modulation), CONN_x.Analyses(CONN_x.Analysis).modulation=batch.Analysis.modulation; end
+            if isfield(batch.Analysis,'measure')&&~isempty(batch.Analysis.measure), CONN_x.Analyses(CONN_x.Analysis).measure=batch.Analysis.measure; end
+            if isfield(batch.Analysis,'weight')&&~isempty(batch.Analysis.weight), CONN_x.Analyses(CONN_x.Analysis).weight=batch.Analysis.weight; end
+            if isfield(batch.Analysis,'type')&&~isempty(batch.Analysis.type), CONN_x.Analyses(CONN_x.Analysis).type=batch.Analysis.type; end
+            if isfield(batch.Analysis,'conditions'), CONN_x.Analyses(CONN_x.Analysis).conditions=batch.Analysis.conditions; end
+            if isfield(batch.Analysis,'sources')&&isempty(batch.Analysis.sources),
+                CONN_x.Analyses(CONN_x.Analysis).regressors.names={};
+            elseif isfield(batch.Analysis,'sources')
+                if ~isstruct(batch.Analysis.sources),
+                    CONN_x.Analyses(CONN_x.Analysis).regressors.names=batch.Analysis.sources;
+                    CONN_x.Analyses(CONN_x.Analysis).regressors.dimensions=repmat({1},size(batch.Analysis.sources));
+                    CONN_x.Analyses(CONN_x.Analysis).regressors.deriv=repmat({0},size(batch.Analysis.sources));
+                    CONN_x.Analyses(CONN_x.Analysis).regressors.types=repmat({'roi'},size(batch.Analysis.sources));
+                    CONN_x.Analyses(CONN_x.Analysis).regressors.fbands=repmat({1},size(batch.Analysis.sources));
                 else
-                    CONN_x.Analyses(CONN_x.Analysis).regressors.fbands=repmat({1},1,numel(batch.Analysis.sources.names));
+                    CONN_x.Analyses(CONN_x.Analysis).regressors.names=batch.Analysis.sources.names;
+                    CONN_x.Analyses(CONN_x.Analysis).regressors.dimensions=batch.Analysis.sources.dimensions;
+                    CONN_x.Analyses(CONN_x.Analysis).regressors.deriv=batch.Analysis.sources.deriv;
+                    CONN_x.Analyses(CONN_x.Analysis).regressors.types=repmat({'roi'},size(batch.Analysis.sources.names));
+                    if isfield(batch.Analysis.sources,'fbands')
+                        CONN_x.Analyses(CONN_x.Analysis).regressors.fbands=batch.Analysis.sources.fbands;
+                    else
+                        CONN_x.Analyses(CONN_x.Analysis).regressors.fbands=repmat({1},1,numel(batch.Analysis.sources.names));
+                    end
                 end
             end
         end
