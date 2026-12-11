@@ -97,7 +97,7 @@ switch(lower(type)),
 %         set(h,'units','norm');
 %         %conn_menumanager('onregion',htb,-1,get(h,'position'),h);
 %         if doemphasis2, conn_menumanager('onregion',h,0,get(h,'position')); end
-	case {'edit','edit2','textedit','textedit2'}
+    case {'edit','edit2','textedit','textedit2','subjectsedit','subjectsedit2'}
         %if ~isequal(CONN_h.screen.hfig,gcf), figure(CONN_h.screen.hfig); end
 		if ~isempty(title), h2=uicontrol('style','text','units','norm','position',position+[0,position(4),0,.03-position(4)],'string',title,'backgroundcolor',bgcolor,titleopts{:},'fontunits','norm','horizontalalignment','left','parent',CONN_h.screen.hfig); end
 		h=uicontrol('style','edit','units','norm','position',position,'backgroundcolor',bgcolor,'horizontalalignment','left','string',string,'tooltipstring',tooltipstring,'interruptible','off','callback',callback,contropts{:},'parent',CONN_h.screen.hfig);
@@ -118,6 +118,11 @@ switch(lower(type)),
             if ~strcmp(lower(type),'textedit')&&~strcmp(lower(type),'textedit2')
                 if doemphasis1, conn_menumanager('onregion',htb(3:4),-1,get(h,'position'),h); end
             end
+        end
+        if strcmp(lower(type),'subjectsedit')||strcmp(lower(type),'subjectsedit2')
+            callback2=['h=get(gcbo,''userdata''); val0=get(h,''string''); if isempty(val0), val0=nan; else, val0=str2num(val0); end; if numel(val0)==1, val0=repmat(val0,1,CONN_x.Setup.nsubjects); end; if ~isempty(val0), val0=conn_menu_inputlist(val0,''Subject''); end; if ~isempty(val0), set(h,''string'',mat2str(val0)); ',callback,'; end'];
+            htc=conn_menu(regexprep(type,{'subjectsedit'},{'pushbutton'}),position+[-min(.02,position(3)-.02) 0 min(.02,position(3)-.02)-position(3) 0],'',['⊞'],'Edit individual values (one per subject)',callback2);
+            set(htc,'userdata',h,'visible','on','fontsize',9+CONN_gui.font_offset);
         end
         if ~strcmp(lower(type),'textedit')&&~strcmp(lower(type),'textedit2')
             if doemphasis2, conn_menumanager('onregion',h,0,get(h,'position')); end

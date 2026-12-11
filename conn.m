@@ -2283,7 +2283,7 @@ else
                     %boffset=[.15 0 0 0];
                     boffset=[.30 0 0 0];
                     if nargin<2,
-                        conn_menu('framebig',boffset+[-.15,.062,.84,.828],'Basic information');
+                        conn_menu('framebig',boffset+[-.15,.062,.84,.828],'Project information');
                         %conn_menu('framebig',boffset+[.12,.25,.30,.45],'Basic information');
                         if numel(CONN_x.Setup.nsessions)>1&&all(CONN_x.Setup.nsessions==CONN_x.Setup.nsessions(1)), t1=num2str(CONN_x.Setup.nsessions(1),'%1.0f '); 
                         else t1=num2str(CONN_x.Setup.nsessions,'%1.0f '); 
@@ -2292,10 +2292,10 @@ else
                         else t2=mat2str(CONN_x.Setup.RT); 
                         end
 						CONN_h.menus.m_setup_00{1}=conn_menu('edit',boffset+[.17,.6,.20,.04],'Number of subjects',num2str(CONN_x.Setup.nsubjects),'Number of subjects in this study','conn(''gui_setup'',1);');
-						CONN_h.menus.m_setup_00{2}=conn_menu('edit',boffset+[.17,.5,.20,.04],'Number of sessions or runs (per subject)',t1,'<HTML>Number of scanning runs or sessions per subject <br/> - enter a single number if the same number of scanning runs were acquired for each subject, or a different number per subject otherwise (e.g. 2 2 3)<br/> - note: in CONN and SPM nomenclature, the terms "sessions" and "runs" are used interchangeably to refer to a single period of data collection. Different sessions/runs <br/>of data may be acquired in a single visit to the scanner or across different days</HTML>','conn(''gui_setup'',2);');
-						CONN_h.menus.m_setup_00{3}=conn_menu('edit',boffset+[.17,.4,.20,.04],'Repetition Time (seconds)',t2,'<HTML>Sampling period of fMRI data, also known as TR (time between two consecutive whole volume acquisitions<br/> - enter a single number if the same TR was used for each subject, or a different number per subject otherwise<br/> - set to NaN (for BIDS-compatible datasets only) to have CONN read this information from the sidecar JSON file<br/>associated with each subject/session functional data (field <i>RepetitionTime</i> from .json file)</HTML>','conn(''gui_setup'',3);');
+						CONN_h.menus.m_setup_00{2}=conn_menu('subjectsedit',boffset+[.17,.5,.20,.04],'Number of functional runs per subject',t1,'<HTML>Number of functional runs or sessions acquired per subject <br/> - enter a single number if the same number of scanning runs were acquired for each subject, or a different number per subject otherwise (e.g. 3 3 2)<br/> - note: enter here the actual number of functional runs acquired for each subject (not counting any non-functional scans)<br/> - note: in CONN and SPM nomenclature, the terms "sessions" and "runs" are used interchangeably to refer to a single period of data collection. Different sessions/runs <br/>of data may be acquired in a single visit to the scanner or across different days</HTML>','conn(''gui_setup'',2);');
+						CONN_h.menus.m_setup_00{3}=conn_menu('subjectsedit',boffset+[.17,.4,.20,.04],'fMRI sampling period (seconds)',t2,'<HTML>Sampling period of fMRI data, also known as repetition time, or TR (time between two consecutive whole volume acquisitions<br/> - enter a single number if the same TR was used for each subject, or a different number per subject otherwise<br/> - leave empty -or set to NaN- to have CONN read this information from the sidecar JSON file <br/>associated with each subject/session functional data (field <i>RepetitionTime</i> from .json file)</HTML>','conn(''gui_setup'',3);');
                         analysistypes={'Continuous','Sparse sampling'};
-                        CONN_h.menus.m_setup_00{4}=conn_menu('popup',boffset+[.17,.3,.20,.04],'Acquisition type',analysistypes,'<HTML>Type of acquisition sequence<br/> - selecting <i>sparse acquisition</i> skips hrf-convolution when computing task-related effects</HTML>','conn(''gui_setup'',4);');
+                        CONN_h.menus.m_setup_00{4}=conn_menu('popup',boffset+[.17,.3,.20,.04],'fMRI acquisition type',analysistypes,'<HTML>Type of fMRI acquisition sequence<br/> - selecting <i>sparse acquisition</i> skips hrf-convolution when computing task-related effects</HTML>','conn(''gui_setup'',4);');
                         set(CONN_h.menus.m_setup_00{4},'value',1+(CONN_x.Setup.acquisitiontype~=1));
                     else
                         switch(varargin{2}),
@@ -2306,11 +2306,13 @@ else
 								if CONN_x.Setup.nsubjects~=value0, CONN_x.Setup.nsubjects=conn_merge(value0,CONN_x.Setup.nsubjects); end
 								set(CONN_h.menus.m_setup_00{1},'string',num2str(CONN_x.Setup.nsubjects)); 
                                 set(CONN_h.menus.m_setup_00{2},'string',num2str(CONN_x.Setup.nsessions,'%1.0f '))
-                                set(CONN_h.menus.m_setup_00{3},'string',mat2str(CONN_x.Setup.RT));
+                                if all(isnan(CONN_x.Setup.RT)), set(CONN_h.menus.m_setup_00{3},'string','');
+                                else set(CONN_h.menus.m_setup_00{3},'string',mat2str(CONN_x.Setup.RT));
+                                end
                                 if CONN_x.Setup.nsubjects~=value0, conn gui_setup_save; end
                                 if CONN_x.Setup.nsubjects<value0&&any(cellfun('length',{CONN_x.Analyses.sourcenames})>0), conn_process prepare_results_roi; end; 
                             case 2, txt=get(CONN_h.menus.m_setup_00{2},'string'); value=str2num(txt); if isempty(value), try value=evalin('base',txt); catch, value=[]; end; end;if ~isempty(value)&&(length(value)==1||length(value)==CONN_x.Setup.nsubjects), CONN_x.Setup.nsessions=value; end; set(CONN_h.menus.m_setup_00{2},'string',num2str(CONN_x.Setup.nsessions,'%1.0f ')); 
-							case 3, txt=get(CONN_h.menus.m_setup_00{3},'string'); value=str2num(txt); if isempty(value), try value=evalin('base',txt); catch, value=[]; end; end;if ~isempty(value)&&(length(value)==1||length(value)==CONN_x.Setup.nsubjects), CONN_x.Setup.RT=value; end; set(CONN_h.menus.m_setup_00{3},'string',mat2str(CONN_x.Setup.RT)); 
+                            case 3, txt=get(CONN_h.menus.m_setup_00{3},'string'); if isempty(txt), value=nan; else, value=str2num(txt); end; if isempty(value), try value=evalin('base',txt); catch, value=[]; end; end;if ~isempty(value)&&(length(value)==1||length(value)==CONN_x.Setup.nsubjects), CONN_x.Setup.RT=value; end; if all(isnan(CONN_x.Setup.RT)), set(CONN_h.menus.m_setup_00{3},'string',''); else set(CONN_h.menus.m_setup_00{3},'string',mat2str(CONN_x.Setup.RT)); end
                             case 4, value=get(CONN_h.menus.m_setup_00{4},'value'); CONN_x.Setup.acquisitiontype=value;
                         end
                     end
@@ -3342,7 +3344,7 @@ else
                 case 5, %ROIs
                     boffset=[.06 .13 0 0];
                     if nargin<2,
-                        conn_menu('framebig',boffset+[.09,-.068,.59,.828],'ROI data');
+                        conn_menu('framebig',boffset+[.09,-.068,.59,.828],'ROI definitions');
                         conn_menu('nullstr',{'No ROI','file selected'});
                         conn_menu('framewhitehighlight',boffset+[.15,.13,.075,.46]+[0 -.02 0 .02],' ');
 						CONN_h.menus.m_setup_00{1}=conn_menu('listboxbigwhite',boffset+[.15,.13,.075,.46],'ROIs','',['<HTML>Select Region Of Interest (ROI) <br/> - click after the last item to add a new ROI <br/> - ',CONN_gui.rightclick,'-click for additional options<br/></HTML>'],'conn(''gui_setup'',1);','conn(''gui_setup'',8);');
@@ -5159,19 +5161,19 @@ else
                         conn_menu('framewhitehighlight',boffset+[.18,.25,.185,.49]+[0 -.02 0 .02],' ');
 						CONN_h.menus.m_setup_00{1}=conn_menu('listboxbigwhite',boffset+[.18,.25,.185,.49],'Covariates','',['<HTML>Select second-level covariate <br/> - click after the last item to add a new covariate <br/> - ',CONN_gui.rightclick,'-click for additional options <br/> - note: keyboard shortcuts: ''',CONN_gui.keymodifier,'-F'' finds match to keyword; ''right arrow'' next match; ''left arrow'' previous match; ''',CONN_gui.keymodifier,'-A'' select all</HTML>'],'conn(''gui_setup'',1);','conn(''gui_setup'',8);');
 						CONN_h.menus.m_setup_00{3}=conn_menu('edit',boffset+[.43,.71,.46,.04],'Covariate name','','Second-level covariate name','conn(''gui_setup'',3);');
-						[CONN_h.menus.m_setup_00{2},CONN_h.menus.m_setup_00{4}]=conn_menu('edit',boffset+[.43,.60,.46,.04],'Values',[],'<HTML>values of this covariate for each subject <br/> - enter one value per subject <br/> - for multiple covariates enter one row of values per covariate (separated by '';'') <br/> - you may also enter functions of other covariates (e.g. AllSubjects - Males)<br/> - other valid syntaxes  include any valid Matlab command or variable name evaluated in the base workspace (e.g. rand)<br/> - note: changes to second-level covariates do not require re-running <i>Setup</i> and subsequent steps<br/> (they are directly available in the <i>second-level Results</i> tab)</HTML>','conn(''gui_setup'',2);');
-						CONN_h.menus.m_setup_00{6}=conn_menu('table',boffset+[.43,.29,.46,.11],'',[],'<HTML>values of this covariate for each subject <br/> - enter one value per subject <br/></HTML>','conn(''gui_setup'',6);');
+						[CONN_h.menus.m_setup_00{2},CONN_h.menus.m_setup_00{4}]=conn_menu('subjectsedit',boffset+[.43,.60,.46,.04],'Values',[],'<HTML>values of this covariate for each subject <br/> - enter one value per subject <br/> - for multiple covariates enter one row of values per covariate (separated by '';'') <br/> - you may also enter functions of other covariates (e.g. AllSubjects - Males)<br/> - other valid syntaxes  include any valid Matlab command or variable name evaluated in the base workspace (e.g. rand)<br/> - note: changes to second-level covariates do not require re-running <i>Setup</i> and subsequent steps<br/> (they are directly available in the <i>second-level Results</i> tab)</HTML>','conn(''gui_setup'',2);');
+						CONN_h.menus.m_setup_00{6}=[]; %conn_menu('table',boffset+[.43,.29,.46,.11],'',[],'<HTML>values of this covariate for each subject <br/> - enter one value per subject <br/></HTML>','conn(''gui_setup'',6);');
                         CONN_h.menus.m_setup_00{11}=conn_menu('popup',boffset+[.14,.082,.50,.035],'',{' 🛠️  2nd-level covariate tools','Create interaction(s) of selected covariates','Discretize selected covariate','Orthogonalize selected covariate(s)','Import new covariate(s) data from file','Export selected covariate(s) data to file'},' - Create interaction</i> creates 2nd- or higher-order interaction terms among the selected covariates <br/><i> - Discretize</i> converts the selected multi-valued covariates (e.g. a single covarite with values 1 to N) into multiple categorical covariates (e.g. N covariates with values 0/1)<br/><i> - Orthogonalize</i> makes the selected covariate(s) orthogonal to other covariate(s) (e.g. for centering or when interested in the unique variance associated with this effect) <br/> - <i>Import</i> loads selected covariate values from a file (Text, Spreadsheet, or Matlab format)<br/> - <i>Export</i> saves selected covariate values to a file (Text, Spreadsheet, or Matlab format)</HTML>','conn(''gui_setup'',10+get(gcbo,''value''));');
                         %CONN_h.menus.m_setup_00{11}=conn_menu('pushbutton',boffset+[.4,.24,.05,.045],'','import','imports values from file','conn(''gui_setup'',11);');
                         %CONN_h.menus.m_setup_00{12}=conn_menu('pushbutton',boffset+[.45,.24,.05,.045],'','export','exports values to file','conn(''gui_setup'',12);');
                         %set([CONN_h.menus.m_setup_00{11},CONN_h.menus.m_setup_00{12}],'visible','off');%,'fontweight','bold');
                         %conn_menumanager('onregion',[CONN_h.menus.m_setup_00{11},CONN_h.menus.m_setup_00{12}],1,boffset+[.4,.24,.3,.41]);
-                        CONN_h.menus.m_setup_00{5}=conn_menu('image',boffset+[.43,.45,.46,.13],'');
+                        CONN_h.menus.m_setup_00{5}=conn_menu('image',boffset+[.43,.35,.46,.23],'');
                         set(CONN_h.menus.m_setup_00{5}.h4,'marker','.');
-                        CONN_h.menus.m_setup_00{7}=conn_menu('text',boffset+[.43,.40,.46,.04],'','');
-						CONN_h.menus.m_setup_00{22}=conn_menu('edit',boffset+[.43,.18,.46,.04],'Description','','(optional) Second-level covariate description/comments','conn(''gui_setup'',22);');
+                        CONN_h.menus.m_setup_00{7}=conn_menu('text',boffset+[.43,.30,.46,.04],'','');
+						CONN_h.menus.m_setup_00{22}=conn_menu('edit',boffset+[.43,.21,.46,.04],'Description','','(optional) Second-level covariate description/comments','conn(''gui_setup'',22);');
                         set(CONN_h.menus.m_setup_00{2},'max',1,'userdata',CONN_h.menus.m_setup_00{4},'keypressfcn','if isequal(get(gcbf,''currentcharacter''),13), uicontrol(get(gcbo,''userdata'')); uicontrol(gcbo); end');
-                        set(CONN_h.menus.m_setup_00{6}.h1,'ColumnEditable',true,'data',nan(0,CONN_x.Setup.nsubjects), 'ColumnName',arrayfun(@(n)sprintf('Subject %d',n),1:CONN_x.Setup.nsubjects,'uni',0));
+                        %set(CONN_h.menus.m_setup_00{6}.h1,'ColumnEditable',true,'data',nan(0,CONN_x.Setup.nsubjects), 'ColumnName',arrayfun(@(n)sprintf('Subject %d',n),1:CONN_x.Setup.nsubjects,'uni',0));
                         %CONN_h.menus.m_setup_00{9}=uicontrol('style','pushbutton','units','norm','position',boffset+[.4,.45,.2,.04],'string','Orthogonalize covariate','tooltipstring','Make this covariate orthogonal to other covariate(s) (e.g. for centering or when interested in the unique variance associated with this effect)','callback','conn(''gui_setup'',9);','fontsize',8+CONN_gui.font_offset);
                         if ~isfield(CONN_h.menus,'m_setup')||~isfield(CONN_h.menus.m_setup,'showneffects_showall'), CONN_h.menus.m_setup.showneffects_showall=false; end
                         if CONN_h.menus.m_setup.showneffects_showall, CONN_h.menus.m_setup.showneffects=1:numel(CONN_x.Setup.l2covariates.names);
@@ -5604,7 +5606,7 @@ else
                         set([CONN_h.menus.m_setup_00{3} CONN_h.menus.m_setup_00{22}],'visible','off')
                         set(CONN_h.menus.m_setup_00{2},'visible','off','string','');
                     end
-                    conn_menu('updatetable',CONN_h.menus.m_setup_00{6},tt,names(nl2covariates));
+                    %conn_menu('updatetable',CONN_h.menus.m_setup_00{6},tt,names(nl2covariates));
                     set(CONN_h.menus.m_setup_00{11},'value',1);
                     conn_menu('updateplotsingle',CONN_h.menus.m_setup_00{5},tt');
                     set(CONN_h.menus.m_setup_00{7},'string',sprintf('[mean=%s sum=%s sd=%s #NaN=%s]',mat2str(mean(tt(~isnan(tt))),6), mat2str(sum(tt(~isnan(tt))),6), mat2str(std(tt(~isnan(tt))),6), mat2str(nnz(isnan(tt)))));
