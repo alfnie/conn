@@ -364,31 +364,31 @@ if nargin<1 || (ischar(varargin{1})&&~isempty(regexp(varargin{1},'^lite$|^isremo
                                     'bordertype','square',...
 									'callback',{CONN_h.menus.m_setup_01a,CONN_h.menus.m_setup_07a,CONN_h.menus.m_setup_07b} );
     CONN_h.menus.m_setup_07k=conn_menumanager([],	'n',3,...
-                                    'string',{'OpenNeuro website','FCP/INDI website','FCP/INDI download'},...
+                                    'string',{'OpenNeuro website','FCP/INDI website','FCP/INDI install'},...
                                     'help',{'Visit OpenNeuro website (https://openneuro.org, with over 1900 datasets)','Visit Functional Connectomes Project / International Neuroimaging Data-sharing Initiative website (https://fcon_1000.projects.nitrc.org)','Download any dataset from the Functional Connectomes Project classic dataset (up to 1280 subjects)'},...
                                     'order','vertical',...
                                     'toggle',0,...
                                     'roll',1,...
-                                    'position',[.815-.9*.15,.955-3.15*.035-3*.035,.15,3*.035],...
+                                    'position',[.815-.9*.15,.955-2.15*.035-3*.035,.15,3*.035],...
                                     'fontsize',8,...
                                     'bordertype','square',...
                                     'callbacktofigure',[false,true,false],...
                                     'callback',{{@conn,'gui_help','url','https://openneuro.org/'}, {@conn,'gui_help','url','https://fcon_1000.projects.nitrc.org/'},{@conn, 'gui_publicdatasets'}} );
     CONN_h.menus.m_setup_07g=conn_menumanager([],	'n',4,...
-                                    'string',{'Workshop information & registration','Access course materials (🔒)', 'Install workshop dataset','Download other fMRI datasets'},...
-                                    'help',{'Check information about the next available CONN workshop','Access CONN workshop meetings and materials (only for currently enrolled participants)','Download and process sample dataset used in the CONN workshop','Download and process other public fMRI datasets'},...
+                                    'string',{'CONN workshop information & registration','Install workshop dataset','Install other fMRI datasets','Access live meetings and materials (🔒)'},...
+                                    'help',{'Check information about the next available CONN workshop','Download and process sample dataset used in the CONN workshop','Download and process other public fMRI datasets','Access CONN workshop live meetings and training materials (only for currently enrolled participants)'},...
                                     'order','vertical',...
                                     'toggle',0,...
                                     'roll',1,...
                                     'position',[.815,.955-4*.035,.185,4*.035],...
                                     'fontsize',8,...
                                     'bordertype','square',...
-                                    'callbacktofigure',[true,false,true,true],...
-                                    'callback',{{@conn,'gui_workshop'},{@conn,'gui_help','url','https://conn.cnrlab.org/login.html'},{@conn_batch_workshop_nyudataset},CONN_h.menus.m_setup_07k} );
+                                    'callbacktofigure',[true,true,true,false],...
+                                    'callback',{{@conn,'gui_workshop'},{@conn_batch_workshop_nyudataset},CONN_h.menus.m_setup_07k,{@conn,'gui_help','url','https://conn.cnrlab.org/login.html'}} );
                                 %'callback',{{@conn,'gui_workshop'},{@conn_batch_workshop_nyudataset}} );
     CONN_h.menus.m_setup_06b=conn_menumanager([],	'n',1,...
-                                    'string',{'CONN workshop'},...
-                                    'help',{'Check information about the next available CONN workshop'},...
+                                    'string',{'Workshop materials'},...
+                                    'help',{'Check information about the next available CONN workshop and access course materials'},...
                                     'order','horizontal',...
                                     'toggle',0,... 
                                     'fontangle','italic',... %'color',1/6*.5+.5*[6/6,6/6,2/6; 6/6,6/6,2/6; 6/6,6/6,2/6],'transparent',0,...
@@ -1630,7 +1630,7 @@ else
                     ' ',sprintf('The next CONN workshop will take place during the %d Spring term (February-May) starting %d days from today.',year(now)+1,floor(datenum(['2/1/',num2str(year(now)+1)])-now))};
             end
             url='https://conn-toolbox.org/workshops';
-            answ=conn_questdlg({'CONN online workshops are organized bi-annually (Spring and Fall), offering advanced training on functional connectivity MRI analyses and CONN usage.',...
+            answ=conn_questdlg({'CONN online workshops are organized bi-annually (Spring and Fall), offering specialized training on functional connectivity MRI analyses and CONN usage.',...
                 'Workshops combine extensive training materials with live presentations, hands-on practice, and direct Q&A with CONN developers.',...
                 ' ',str{:},['Visit ',url,' for additional information and registration.']... %'(note: course proceeds support the continuous research and development of CONN)'
                 },'','Learn more','Cancel','Learn more');
@@ -6995,7 +6995,7 @@ else
                 if ~isfield(CONN_x.Preproc.qa,'selections1'), CONN_x.Preproc.qa.selections1{1}={'QC_ValidSubjects'}; end
                 if ~isfield(CONN_x.Preproc.qa,'selections2'), CONN_x.Preproc.qa.selections2{1}={'QC_ValidSubjects'}; CONN_x.Preproc.qa.selections2{2}={}; end
                 if numel(CONN_x.Preproc.qa.selections2)<2, CONN_x.Preproc.qa.selections2{2}={}; end
-                if ~isfield(CONN_x.Preproc.qa,'selections3'), CONN_x.Preproc.qa.selections3{1}={}; end
+                if ~isfield(CONN_x.Preproc.qa,'selections3'), CONN_x.Preproc.qa.selections3{1}={}; CONN_x.Preproc.qa.selections3{2}={}; end
                 CONN_h.menus.m_preproc_00{41}=uicontrol('style','text','units','norm','position',boffset+[.05,.26,.14,.05],'string',{'Data Validity score (0-100):','Absence of bias in FC measures'},'backgroundcolor',CONN_gui.backgroundcolorA,'foregroundcolor',CONN_gui.fontcolorA,'fontsize',8+CONN_gui.font_offset,'horizontalalignment','center','parent',CONN_h.screen.hfig);
                 %CONN_h.menus.m_preproc_00{42}=uicontrol('style','text','units','norm','position',boffset+[.05,.22,.14,.04],'string','?','backgroundcolor',CONN_gui.backgroundcolorA,'foregroundcolor',CONN_gui.fontcolorA,'fontsize',15+CONN_gui.font_offset,'tooltipstring',conn_menu_formathtml('<HTML>Data Validity score<br/><br/> This score measures how far the peak of the FC distribution is away from zero (its expected value in the absence of global biases)<br/><br/> Score values above 95% (approximately peak displacements below 5% SD) are considered ideal / indicative of high-quality functional data<br/><br/> Data Validity scores are computed as 100*exp(-|a/b|) where a is the average peak (mode) location and b is the average width (normalized interquartile range) of the distribution of functional connectivity values for each subject</HTML>'));
                 CONN_h.menus.m_preproc_00{42}=conn_menu('text',boffset+[.05,.22,.14,.04],'','?','<HTML>Data Validity score<br/><br/> This score measures how far the peak of the FC distribution is away from zero (its expected value in the absence of global biases)<br/><br/> Score values above 95% (approximately peak displacements below 5% SD) are considered ideal / indicative of high-quality functional data<br/><br/> Data Validity scores are computed as 100*exp(-|a/b|) where a is the average peak (mode) location and b is the average width (normalized interquartile range) of the distribution of functional connectivity values for each subject</HTML>'); set(CONN_h.menus.m_preproc_00{42},'fontsize',15+CONN_gui.font_offset);
@@ -7392,8 +7392,8 @@ else
                         uicontrol('style','text','units','norm','position',[.1,.5,.8,.4],'string',{'Analyze FC distributions using current denoising options','and recompute Data Validity (DV) score',' ','(quality control outputs: DV score, QC_DOF, QC_PeakFC, QC_IqrFC, QC_MeanFC, QC_StdFC)'},'backgroundcolor',1*[1 1 1]);
                         ht0=uicontrol('style','popupmenu','units','norm','position',[.1,.25,.8,.2],'string',{'compute DV score when using all subjects','compute DV score using custom subject group (user-defined)','compute DV score using subjects in participant-selection group (QC_ValidSubjects)'},'value',1,'backgroundcolor',1*[1 1 1]);
                         if isfield(CONN_x.Preproc.qa,'selections1')&&~isempty(CONN_x.Preproc.qa.selections1{1}), set(ht0,'value',2+isequal(CONN_x.Preproc.qa.selections1{1},{'QC_ValidSubjects'})); end
-                        uicontrol('style','pushbutton','string','OK','units','norm','position',[.1,.01,.38,.20],'callback','uiresume');
-                        uicontrol('style','pushbutton','string','Cancel','units','norm','position',[.51,.01,.38,.20],'callback','delete(gcbf)');
+                        uicontrol('style','pushbutton','string','OK','units','norm','position',[.1,.01,.38,.125],'callback','uiresume');
+                        uicontrol('style','pushbutton','string','Cancel','units','norm','position',[.51,.01,.38,.125],'callback','delete(gcbf)');
                         if numel(varargin)<3||isempty(varargin{3})||varargin{3}>0, uiwait(thfig); end
                         if ishandle(thfig)
                             value=get(ht0,'value');
@@ -7430,8 +7430,8 @@ else
                         ht1=uicontrol('style','popupmenu','units','norm','position',[.1,.25,.8,.15],'string',{'QC-FC correlations','QC-FC correlations controlling by covariate(s) (user-defined)'},'value',1,'backgroundcolor',1*[1 1 1]);
                         if isfield(CONN_x.Preproc.qa,'selections2')&&~isempty(CONN_x.Preproc.qa.selections2{1}), set(ht0,'value',2+isequal(CONN_x.Preproc.qa.selections2{1},{'QC_ValidSubjects'})); end
                         if isfield(CONN_x.Preproc.qa,'selections2')&&~isempty(CONN_x.Preproc.qa.selections2{2}), set(ht1,'value',2); end
-                        uicontrol('style','pushbutton','string','OK','units','norm','position',[.1,.01,.38,.20],'callback','uiresume');
-                        uicontrol('style','pushbutton','string','Cancel','units','norm','position',[.51,.01,.38,.20],'callback','delete(gcbf)');
+                        uicontrol('style','pushbutton','string','OK','units','norm','position',[.1,.01,.38,.125],'callback','uiresume');
+                        uicontrol('style','pushbutton','string','Cancel','units','norm','position',[.51,.01,.38,.125],'callback','delete(gcbf)');
                         if numel(varargin)<3||isempty(varargin{3})||varargin{3}>0, uiwait(thfig); end
                         if ishandle(thfig)
                             value=get(ht0,'value');
@@ -7478,32 +7478,50 @@ else
                     case 48,
                         thfig=conn_figure('units','norm','position',[.3,.65,.5,.25],'color',1*[1 1 1],'name','Recompute Participant inclusion/exclusion criteria','numbertitle','off','menubar','none');
                         uicontrol('style','text','units','norm','position',[.1,.5,.8,.4],'string',{'Analyze distributions of subject-level QC metrics using current denoising options',' and recompute Data Sensitivity (DS) score and suggested participant-selection group',' ','(quality control inputs: QC_ProportionValidScans, QC_MeanMotion, QC_MeanGSchange, QC_NORM_struct, QC_DOF, QC_PeakFC, QC_StdFC)','(quality control outputs: DS score, QC_OutlierScore, QC_ValidSubjects, QC_OutlierSubjects, ExcludeOutlierSubjects)'},'backgroundcolor',1*[1 1 1]);
-                        ht0=uicontrol('style','popupmenu','units','norm','position',[.1,.25,.8,.2],'string',{'exclusion criteria: subjects with QC metrics in extreme-outlier range (QC outlier scores above 3)','exclusion criteria: subjects with QC metrics in mild-outlier range (QC outlier scores above 1.5)','exclusion criteria: custom number of subjects with worse QC metrics (higher QC outlier scores)','exclusion criteria: custom group of subjects (manually define)'},'value',1,'backgroundcolor',1*[1 1 1]);
+                        ht0=uicontrol('style','popupmenu','units','norm','position',[.1,.3,.8,.15],'string',{'compute DS score using all subjects','compute DS score using custom subject group (user-defined)'},'value',1,'backgroundcolor',1*[1 1 1]);
+                        ht1=uicontrol('style','popupmenu','units','norm','position',[.1,.15,.8,.15],'string',{'exclusion criteria: subjects with QC metrics in extreme-outlier range (QC outlier scores above 3)','exclusion criteria: subjects with QC metrics in mild-outlier range (QC outlier scores above 1.5)','exclusion criteria: custom number of subjects with worse QC metrics (higher QC outlier scores)','exclusion criteria: custom group of subjects (manually define)'},'value',1,'backgroundcolor',1*[1 1 1]);
+                        if isfield(CONN_x.Preproc.qa,'selections3')&&iscell(CONN_x.Preproc.qa.selections3)&&numel(CONN_x.Preproc.qa.selections3)==1, CONN_x.Preproc.qa.selections3{2}=CONN_x.Preproc.qa.selections3{1}; CONN_x.Preproc.qa.selections3{1}={}; end 
                         if isfield(CONN_x.Preproc.qa,'selections3')&&~isempty(CONN_x.Preproc.qa.selections3{1}), 
-                            if ischar(CONN_x.Preproc.qa.selections3{1}), set(ht0,'value',4-2*isequal(CONN_x.Preproc.qa.selections3{1},'mild')); 
-                            else set(ht0,'value',3); 
+                            set(ht0,'value',1+~isempty(CONN_x.Preproc.qa.selections3{1}));
+                        end
+                        if isfield(CONN_x.Preproc.qa,'selections3')&&~isempty(CONN_x.Preproc.qa.selections3{2}), 
+                            if ischar(CONN_x.Preproc.qa.selections3{2}), set(ht1,'value',4-2*isequal(CONN_x.Preproc.qa.selections3{2},'mild')); 
+                            else set(ht1,'value',3); 
                             end 
                         end
-                        uicontrol('style','pushbutton','string','OK','units','norm','position',[.1,.01,.38,.20],'callback','uiresume');
-                        uicontrol('style','pushbutton','string','Cancel','units','norm','position',[.51,.01,.38,.20],'callback','delete(gcbf)');
+                        uicontrol('style','pushbutton','string','OK','units','norm','position',[.1,.01,.38,.125],'callback','uiresume');
+                        uicontrol('style','pushbutton','string','Cancel','units','norm','position',[.51,.01,.38,.125],'callback','delete(gcbf)');
                         if numel(varargin)<3||isempty(varargin{3})||varargin{3}>0, uiwait(thfig); end
                         if ishandle(thfig)
                             value=get(ht0,'value');
                             updateqaplots_subjects=[];
+                            if value>1, 
+                                covall=find(cellfun('length',regexp(CONN_x.Setup.l2covariates.names(1:end-1),'^_'))==0);
+                                initialvalue=[]; if isfield(CONN_x.Preproc.qa,'selections3')&&~isempty(CONN_x.Preproc.qa.selections3{1}), initialvalue=find(ismember(CONN_x.Setup.l2covariates.names(covall),CONN_x.Preproc.qa.selections3{1}),1); end
+                                if numel(varargin)<3||isempty(varargin{3})||varargin{3}>0||isempty(initialvalue), covselected=listdlg('liststring',CONN_x.Setup.l2covariates.names(covall),'selectionmode','single','initialvalue',initialvalue,'promptstring','compute DS score: select covariate identifying a group of subjects:','ListSize',[500 200]);
+                                else covselected=initialvalue;
+                                end
+                                if isempty(covselected), delete(thfig); return; end
+                                QC_ValidSubjects=conn_module('get','l2covariates',CONN_x.Setup.l2covariates.names{covall(covselected)});
+                                CONN_x.Preproc.qa.selections3{1}=CONN_x.Setup.l2covariates.names(covall(covselected));
+                                updateqaplots_subjects=find(QC_ValidSubjects>0);
+                            else CONN_x.Preproc.qa.selections3{1}={};
+                            end
+                            value=get(ht1,'value');
                             updateqaplots_exclude=[];
                             updateqaplots_QC_variables=[];
                             if value==4,
                                 covall=find(cellfun('length',regexp(CONN_x.Setup.l2covariates.names(1:end-1),'^_'))==0);
-                                initialvalue=[]; if isfield(CONN_x.Preproc.qa,'selections3')&&~isempty(CONN_x.Preproc.qa.selections3{1})&&ischar(CONN_x.Preproc.qa.selections3{1}), initialvalue=find(ismember(CONN_x.Setup.l2covariates.names(covall),CONN_x.Preproc.qa.selections3{1}),1); end
-                                if numel(varargin)<3||isempty(varargin{3})||varargin{3}>0||isempty(initialvalue), covselected=listdlg('liststring',CONN_x.Setup.l2covariates.names(covall),'selectionmode','single','initialvalue',initialvalue,'promptstring','Select covariate identifying a group of subjects:','ListSize',[500 200]);
+                                initialvalue=[]; if isfield(CONN_x.Preproc.qa,'selections3')&&~isempty(CONN_x.Preproc.qa.selections3{2})&&ischar(CONN_x.Preproc.qa.selections3{2}), initialvalue=find(ismember(CONN_x.Setup.l2covariates.names(covall),CONN_x.Preproc.qa.selections3{2}),1); end
+                                if numel(varargin)<3||isempty(varargin{3})||varargin{3}>0||isempty(initialvalue), covselected=listdlg('liststring',CONN_x.Setup.l2covariates.names(covall),'selectionmode','single','initialvalue',initialvalue,'promptstring','exclusion criteria: select covariate identifying a group of subjects:','ListSize',[500 200]);
                                 else covselected=initialvalue;
                                 end
                                 if isempty(covselected), delete(thfig); return; end
                                 val=CONN_x.Setup.l2covariates.names{covall(covselected)};
                                 updateqaplots_exclude=val;
-                                CONN_x.Preproc.qa.selections3{1}=CONN_x.Setup.l2covariates.names{val};
+                                CONN_x.Preproc.qa.selections3{2}=CONN_x.Setup.l2covariates.names{val};
                             elseif value==3, 
-                                initialvalue=0; if isfield(CONN_x.Preproc.qa,'selections3')&&~isempty(CONN_x.Preproc.qa.selections3{1})&&~ischar(CONN_x.Preproc.qa.selections3{1}), initialvalue=CONN_x.Preproc.qa.selections3{1}; end
+                                initialvalue=0; if isfield(CONN_x.Preproc.qa,'selections3')&&~isempty(CONN_x.Preproc.qa.selections3{2})&&~ischar(CONN_x.Preproc.qa.selections3{2}), initialvalue=CONN_x.Preproc.qa.selections3{2}; end
                                 if numel(varargin)<3||isempty(varargin{3})||varargin{3}>0||isempty(initialvalue), 
                                     answ=conn_menu_inputdlg('Number of subjects to exclude (participants with highest QC_OutlierScore values)','participant exclusion threshold',1,{num2str(initialvalue)});
                                     if isempty(answ)||isempty(str2num(answ{1})), delete(thfig); return; end
@@ -7511,10 +7529,10 @@ else
                                 else val=initialvalue;
                                 end
                                 updateqaplots_exclude=val;
-                                CONN_x.Preproc.qa.selections3{1}=val;
+                                CONN_x.Preproc.qa.selections3{2}=val;
                             elseif value==2, updateqaplots_exclude='mild';
                             end
-                            CONN_x.Preproc.qa.selections3{1}=updateqaplots_exclude;
+                            CONN_x.Preproc.qa.selections3{2}=updateqaplots_exclude;
                             delete(thfig);
                             CONN_x.Preproc.qa.folders{3}=[];
                             updateqaplots(3)=true;

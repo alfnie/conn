@@ -75,7 +75,7 @@ if isstruct(rois)  % accepts alternative format ROIconfiguration struct
         %else fprintf('warning: multiple (%d) possible ROI-label matches found for %s in %s. Selecting first\n',numel(idxc),groups{n1},sprintf('%s ',roinames{idxc})); grouprois{end}=[grouprois{end} idxc(1)];
         end
     end
-    newroinames=roinames(setdiff(1:numel(roinames),[grouprois{:}]));
+    newroinames={};%roinames(setdiff(1:numel(roinames),[grouprois{:}]));
     for n1=1:numel(groupname)
         if ~isempty(grouprois{n1})
             newroinames=[newroinames groupname(n1)];

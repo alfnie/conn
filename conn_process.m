@@ -704,6 +704,8 @@ if any(options==3) && any(CONN_x.Setup.steps([2,3])) && ~(isfield(CONN_x,'gui')&
             if strcmp(lower(REDO),'yes')||~conn_existfile(filename)||forceredo,
                 warning off;Vsource=spm_vol(CONN_x.Setup.functional{nsub}{nses}{1});warning on;
                 CONN_x.Setup.nscans{nsub}{nses}=prod(size(Vsource));
+    			n=n+1;
+    			conn_waitbar(n/N,h,sprintf('Subject %d Session %d',nsub,nses));
                 if CONN_x.Setup.analysismask==2&&nses==1,%~CONN_x.Setup.normalized&&(isempty(Vmask)), % computes analysis mask
                     Vmask=Vsource(1);
                     Vmask.pinfo=[1;0;0];
@@ -731,8 +733,6 @@ if any(options==3) && any(CONN_x.Setup.steps([2,3])) && ~(isfield(CONN_x,'gui')&
                 V=conn_create_vol(filename,Vsource,[],Vref,sfile,Vmask,CONN_x.Setup.analysisunits==1,CONN_x.Setup.spatialresolution==4,0); %CONN_x.Setup.surfacesmoothing);
                 conn_tempcache(cache,'matc');
             end
-			n=n+1;
-			conn_waitbar(n/N,h,sprintf('Subject %d Session %d',nsub,nses));
         end
 	end
 	conn_waitbar('close',h);
