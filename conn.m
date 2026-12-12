@@ -4318,7 +4318,7 @@ else
 						CONN_h.menus.m_setup_00{5}=[];[CONN_h.menus.m_setup_00{5}(1) CONN_h.menus.m_setup_00{5}(2) CONN_h.menus.m_setup_00{5}(3:6)]=conn_menu('edit',boffset+[.68,.64,.09,.04],'Duration',[],'<HTML>duration(s) of condition blocks/events (in seconds) <b>for the selected condition(s)/subject(s)/session(s)</b><br/> - set <i>onset</i> to <b>0</b> and <i>duration</i> to <b>inf</b> to indicate that this condition is present during the entire session (e.g. resting state)<br/> - set <i>onset</i> and <i>duration</i> to <b>[]</b> (empty brackets) if the condition is not present in this session (e.g. pre- post- designs) <br/> - enter a series of block/event durations if the condition is only present during a portion of this session (e.g. block designs) <br/> or a single value if all blocks/events have the same duration</HTML>','conn(''gui_setup'',5);');
                         analysistypes={'average across input conditions','standard deviation across input conditions','minimum across input conditions','maximum across input conditions','regressor in linear model fitting input conditions','custom function across input conditions'};
 						CONN_h.menus.m_setup_00{15}=[];[CONN_h.menus.m_setup_00{15}(1) CONN_h.menus.m_setup_00{15}(2)]=conn_menu('popup',boffset+[.58,.62,.26,.05],'Model as',analysistypes,'<HTML>Select function<br/> - connectivity values in the selected condition will be defined as a function of the connectivity values in other selected conditions<br/> - select <i>average</i> to define this condition as the average across other selected conditions<br/> - select <i>standard deviation</i> to define this condition as the standard deviation across other selected conditions<br/> - select <i>linear model</i> to define this condition as a function of the regressor coefficients of a linear model fitting other selected <br/>conditions. You will be promped to enter a design matrix (with as many rows as input conditions and one or more columns). The output <br/>condition value is the regressor coefficient associated with the first column of this design matrix. Optionally the design matrix may contain second-<br/>level covariate names in the place of individual numbers to indicate subject-specific values<br/> - select <i>custom</i> to define this condition as any arbitrary function of other selected conditions. You will be prompted<br/> to enter a function handle or a function name for a user-defined function of the form Y=f(X) with X being a (MxN) matrix with data from M conditions<br/> and Y being a (1xN) row vector with the output condition values. Optionally f may have the form f(X,Cvalues,Cnames) and it will receive as additional <br/>inputs the second-level covariate values and names for the subject being analyzed</HTML>','conn(''gui_setup'',15);');
-                        CONN_h.menus.m_setup_00{19}=conn_menu('pushbutton',boffset+[.50,.51,.02,.04],'',['⊞'],'Manually edit which sessions are associated with each condition','conn(''gui_setup'',19);'); set(CONN_h.menus.m_setup_00{19},'fontsize',12+CONN_gui.font_offset);
+                        CONN_h.menus.m_setup_00{19}=conn_menu('pushbutton',boffset+[.50,.51,.02,.04],'',['⊞'],'Manually edit which sessions are associated with each condition for the selected subject(s)','conn(''gui_setup'',19);'); set(CONN_h.menus.m_setup_00{19},'fontsize',12+CONN_gui.font_offset);
                         [CONN_h.menus.m_setup_00{12},tmp]=conn_menu('image',boffset+[.52,.40,.26,.15],'Within-subjects design plot   (x:sessions&scans, y:conditions)','','',@conn_callbackdisplay_conditiondesign,@conn_callbackdisplay_conditiondesignclick);
                         set(tmp,'fontweight','normal','fontsize',8+CONN_gui.font_offset);
 						tmp=conn_menu('text',boffset+[.48,.30,.20,.04],'','Advanced options:');
@@ -13968,7 +13968,7 @@ end
 
 function conn_callbackdisplay_conditionedit(varargin)
 global CONN_x CONN_h;
-nconditions=1:numel(CONN_x.Setup.conditions.names)-1; %get(CONN_h.menus.m_setup_00{1},'value'); 
+nconditions=find(cellfun('length',CONN_x.Setup.conditions.model)==0); %1:numel(CONN_x.Setup.conditions.names)-1; %get(CONN_h.menus.m_setup_00{1},'value'); 
 nsubs=get(CONN_h.menus.m_setup_00{2},'value');
 nsess=1:max(CONN_x.Setup.nsessions); %get(CONN_h.menus.m_setup_00{3},'value');
 data=false(numel(nconditions),numel(nsess));
@@ -13982,7 +13982,7 @@ for n1=1:numel(nconditions),
                 k=k+(isequal(CONN_x.Setup.conditions.values{nsub}{ncondition}{nses}{1},0)&isequal(CONN_x.Setup.conditions.values{nsub}{ncondition}{nses}{2},inf)); 
             end
         end
-        data(n1,n2)=(k/max(eps,CONN_x.Setup.nsessions(min(length(CONN_x.Setup.nsessions),nsub))))>.5;
+        data(n1,n2)=(k/max(eps,numel(nsubs)))>.5;
     end
 end
 data=conn_menu_inputlist(data,arrayfun(@(n)sprintf('Session %d',n),nsess,'uni',0),CONN_x.Setup.conditions.names(nconditions),'Select all sessions included in each condition');
