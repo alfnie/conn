@@ -2293,9 +2293,9 @@ else
                         end
 						CONN_h.menus.m_setup_00{1}=conn_menu('edit',boffset+[.17,.6,.20,.04],'Number of subjects',num2str(CONN_x.Setup.nsubjects),'Number of subjects in this study','conn(''gui_setup'',1);');
 						CONN_h.menus.m_setup_00{2}=conn_menu('subjectsedit',boffset+[.17,.5,.20,.04],'Number of functional runs per subject',t1,'<HTML>Number of functional runs or sessions acquired per subject <br/> - enter a single number if the same number of scanning runs were acquired for each subject, or a different number per subject otherwise (e.g. 3 3 2)<br/> - note: enter here the actual number of functional runs acquired for each subject (not counting any non-functional scans)<br/> - note: in CONN and SPM nomenclature, the terms "sessions" and "runs" are used interchangeably to refer to a single period of data collection. Different sessions/runs <br/>of data may be acquired in a single visit to the scanner or across different days</HTML>','conn(''gui_setup'',2);');
-						CONN_h.menus.m_setup_00{3}=conn_menu('subjectsedit',boffset+[.17,.4,.20,.04],'fMRI sampling period (seconds)',t2,'<HTML>Sampling period of fMRI data, also known as repetition time, or TR (time between two consecutive whole volume acquisitions<br/> - enter a single number if the same TR was used for each subject, or a different number per subject otherwise<br/> - leave empty -or set to NaN- to have CONN read this information from the sidecar JSON file <br/>associated with each subject/session functional data (field <i>RepetitionTime</i> from .json file)</HTML>','conn(''gui_setup'',3);');
+						CONN_h.menus.m_setup_00{3}=conn_menu('subjectsedit',boffset+[.17,.4,.20,.04],'fMRI sampling period (seconds)',t2,'<HTML>Sampling period of fMRI data, also known as repetition time, or TR (time between two consecutive whole volume acquisitions for a continuous acquisition, or average inter-acquisition time for sparse acquisitions)<br/> - enter a single number if the same TR was used for each subject, or a different number per subject otherwise<br/> - leave empty -or set to NaN- to have CONN read this information from the sidecar JSON file (field "<i>RepetitionTime</i>") associated with each subject/session functional data</HTML>','conn(''gui_setup'',3);');
                         analysistypes={'Continuous','Sparse sampling'};
-                        CONN_h.menus.m_setup_00{4}=conn_menu('popup',boffset+[.17,.3,.20,.04],'fMRI acquisition type',analysistypes,'<HTML>Type of fMRI acquisition sequence<br/> - selecting <i>sparse acquisition</i> skips hrf-convolution when computing task-related effects</HTML>','conn(''gui_setup'',4);');
+                        CONN_h.menus.m_setup_00{4}=conn_menu('popup',boffset+[.17,.3,.20,.04],'fMRI acquisition type',analysistypes,'<HTML>Type of fMRI acquisition sequence<br/> - note: for <i>sparse acquisitions</i> CONN will skip hrf-convolution when computing task-related effects</HTML>','conn(''gui_setup'',4);');
                         set(CONN_h.menus.m_setup_00{4},'value',1+(CONN_x.Setup.acquisitiontype~=1));
                     else
                         switch(varargin{2}),
@@ -4318,7 +4318,8 @@ else
 						CONN_h.menus.m_setup_00{5}=[];[CONN_h.menus.m_setup_00{5}(1) CONN_h.menus.m_setup_00{5}(2) CONN_h.menus.m_setup_00{5}(3:6)]=conn_menu('edit',boffset+[.68,.64,.09,.04],'Duration',[],'<HTML>duration(s) of condition blocks/events (in seconds) <b>for the selected condition(s)/subject(s)/session(s)</b><br/> - set <i>onset</i> to <b>0</b> and <i>duration</i> to <b>inf</b> to indicate that this condition is present during the entire session (e.g. resting state)<br/> - set <i>onset</i> and <i>duration</i> to <b>[]</b> (empty brackets) if the condition is not present in this session (e.g. pre- post- designs) <br/> - enter a series of block/event durations if the condition is only present during a portion of this session (e.g. block designs) <br/> or a single value if all blocks/events have the same duration</HTML>','conn(''gui_setup'',5);');
                         analysistypes={'average across input conditions','standard deviation across input conditions','minimum across input conditions','maximum across input conditions','regressor in linear model fitting input conditions','custom function across input conditions'};
 						CONN_h.menus.m_setup_00{15}=[];[CONN_h.menus.m_setup_00{15}(1) CONN_h.menus.m_setup_00{15}(2)]=conn_menu('popup',boffset+[.58,.62,.26,.05],'Model as',analysistypes,'<HTML>Select function<br/> - connectivity values in the selected condition will be defined as a function of the connectivity values in other selected conditions<br/> - select <i>average</i> to define this condition as the average across other selected conditions<br/> - select <i>standard deviation</i> to define this condition as the standard deviation across other selected conditions<br/> - select <i>linear model</i> to define this condition as a function of the regressor coefficients of a linear model fitting other selected <br/>conditions. You will be promped to enter a design matrix (with as many rows as input conditions and one or more columns). The output <br/>condition value is the regressor coefficient associated with the first column of this design matrix. Optionally the design matrix may contain second-<br/>level covariate names in the place of individual numbers to indicate subject-specific values<br/> - select <i>custom</i> to define this condition as any arbitrary function of other selected conditions. You will be prompted<br/> to enter a function handle or a function name for a user-defined function of the form Y=f(X) with X being a (MxN) matrix with data from M conditions<br/> and Y being a (1xN) row vector with the output condition values. Optionally f may have the form f(X,Cvalues,Cnames) and it will receive as additional <br/>inputs the second-level covariate values and names for the subject being analyzed</HTML>','conn(''gui_setup'',15);');
-						[CONN_h.menus.m_setup_00{12},tmp]=conn_menu('image',boffset+[.52,.40,.26,.15],'Study-Design Plot   (x=sessions&scans; y=conditions)','','',@conn_callbackdisplay_conditiondesign,@conn_callbackdisplay_conditiondesignclick);
+                        CONN_h.menus.m_setup_00{19}=conn_menu('pushbutton',boffset+[.50,.51,.02,.04],'',['⊞'],'Manually edit which sessions are associated with each condition','conn(''gui_setup'',19);'); set(CONN_h.menus.m_setup_00{19},'fontsize',12+CONN_gui.font_offset);
+                        [CONN_h.menus.m_setup_00{12},tmp]=conn_menu('image',boffset+[.52,.40,.26,.15],'Within-subjects design plot   (x:sessions&scans, y:conditions)','','',@conn_callbackdisplay_conditiondesign,@conn_callbackdisplay_conditiondesignclick);
                         set(tmp,'fontweight','normal','fontsize',8+CONN_gui.font_offset);
 						tmp=conn_menu('text',boffset+[.48,.30,.20,.04],'','Advanced options:');
                         set(tmp,'horizontalalignment','left','fontangle','normal','fontweight','normal','foregroundcolor',CONN_gui.fontcolorA);
@@ -4706,6 +4707,8 @@ else
                                         case 6, CONN_x.Setup.conditions.model{ncondition}=[{fun},conds];
                                     end
                                 end
+                            case 19
+                                conn_callbackdisplay_conditionedit;
                         end
                     end
 					names=get(CONN_h.menus.m_setup_00{1},'string');
@@ -5161,7 +5164,7 @@ else
                         conn_menu('framewhitehighlight',boffset+[.18,.25,.185,.49]+[0 -.02 0 .02],' ');
 						CONN_h.menus.m_setup_00{1}=conn_menu('listboxbigwhite',boffset+[.18,.25,.185,.49],'Covariates','',['<HTML>Select second-level covariate <br/> - click after the last item to add a new covariate <br/> - ',CONN_gui.rightclick,'-click for additional options <br/> - note: keyboard shortcuts: ''',CONN_gui.keymodifier,'-F'' finds match to keyword; ''right arrow'' next match; ''left arrow'' previous match; ''',CONN_gui.keymodifier,'-A'' select all</HTML>'],'conn(''gui_setup'',1);','conn(''gui_setup'',8);');
 						CONN_h.menus.m_setup_00{3}=conn_menu('edit',boffset+[.43,.71,.46,.04],'Covariate name','','Second-level covariate name','conn(''gui_setup'',3);');
-						[CONN_h.menus.m_setup_00{2},CONN_h.menus.m_setup_00{4}]=conn_menu('subjectsedit',boffset+[.43,.60,.46,.04],'Values',[],'<HTML>values of this covariate for each subject <br/> - enter one value per subject <br/> - for multiple covariates enter one row of values per covariate (separated by '';'') <br/> - you may also enter functions of other covariates (e.g. AllSubjects - Males)<br/> - other valid syntaxes  include any valid Matlab command or variable name evaluated in the base workspace (e.g. rand)<br/> - note: changes to second-level covariates do not require re-running <i>Setup</i> and subsequent steps<br/> (they are directly available in the <i>second-level Results</i> tab)</HTML>','conn(''gui_setup'',2);');
+						[CONN_h.menus.m_setup_00{2},CONN_h.menus.m_setup_00{4}]=conn_menu('subjectslogicaledit',boffset+[.43,.60,.46,.04],'Values',[],'<HTML>values of this covariate for each subject <br/> - enter one value per subject <br/> - for multiple covariates enter one row of values per covariate (separated by '';'') <br/> - you may also enter functions of other covariates (e.g. AllSubjects - Males)<br/> - other valid syntaxes  include any valid Matlab command or variable name evaluated in the base workspace (e.g. rand)<br/> - note: changes to second-level covariates do not require re-running <i>Setup</i> and subsequent steps<br/> (they are directly available in the <i>second-level Results</i> tab)</HTML>','conn(''gui_setup'',2);');
 						CONN_h.menus.m_setup_00{6}=[]; %conn_menu('table',boffset+[.43,.29,.46,.11],'',[],'<HTML>values of this covariate for each subject <br/> - enter one value per subject <br/></HTML>','conn(''gui_setup'',6);');
                         CONN_h.menus.m_setup_00{11}=conn_menu('popup',boffset+[.14,.082,.50,.035],'',{' 🛠️  2nd-level covariate tools','Create interaction(s) of selected covariates','Discretize selected covariate','Orthogonalize selected covariate(s)','Import new covariate(s) data from file','Export selected covariate(s) data to file'},' - Create interaction</i> creates 2nd- or higher-order interaction terms among the selected covariates <br/><i> - Discretize</i> converts the selected multi-valued covariates (e.g. a single covarite with values 1 to N) into multiple categorical covariates (e.g. N covariates with values 0/1)<br/><i> - Orthogonalize</i> makes the selected covariate(s) orthogonal to other covariate(s) (e.g. for centering or when interested in the unique variance associated with this effect) <br/> - <i>Import</i> loads selected covariate values from a file (Text, Spreadsheet, or Matlab format)<br/> - <i>Export</i> saves selected covariate values to a file (Text, Spreadsheet, or Matlab format)</HTML>','conn(''gui_setup'',10+get(gcbo,''value''));');
                         %CONN_h.menus.m_setup_00{11}=conn_menu('pushbutton',boffset+[.4,.24,.05,.045],'','import','imports values from file','conn(''gui_setup'',11);');
@@ -13961,6 +13964,48 @@ if ok
     end
     delete(thfig);
 end
+end
+
+function conn_callbackdisplay_conditionedit(varargin)
+global CONN_x CONN_h;
+nconditions=1:numel(CONN_x.Setup.conditions.names)-1; %get(CONN_h.menus.m_setup_00{1},'value'); 
+nsubs=get(CONN_h.menus.m_setup_00{2},'value');
+nsess=1:max(CONN_x.Setup.nsessions); %get(CONN_h.menus.m_setup_00{3},'value');
+data=false(numel(nconditions),numel(nsess));
+for n1=1:numel(nconditions),
+    ncondition=nconditions(n1);
+    for n2=1:numel(nsess),
+        nses=nsess(n2);
+        k=0;
+        for nsub=nsubs(:)', 
+            if nses<=CONN_x.Setup.nsessions(min(length(CONN_x.Setup.nsessions),nsub)), 
+                k=k+(isequal(CONN_x.Setup.conditions.values{nsub}{ncondition}{nses}{1},0)&isequal(CONN_x.Setup.conditions.values{nsub}{ncondition}{nses}{2},inf)); 
+            end
+        end
+        data(n1,n2)=(k/max(eps,CONN_x.Setup.nsessions(min(length(CONN_x.Setup.nsessions),nsub))))>.5;
+    end
+end
+data=conn_menu_inputlist(data,arrayfun(@(n)sprintf('Session %d',n),nsess,'uni',0),CONN_x.Setup.conditions.names(nconditions),'Select all sessions included in each condition');
+if ~isempty(data)
+    for nsub=nsubs(:)', 
+        for n1=1:numel(nconditions),
+            ncondition=nconditions(n1);
+            for n2=1:numel(nsess),
+                nses=nsess(n2);
+                if nses<=CONN_x.Setup.nsessions(min(length(CONN_x.Setup.nsessions),nsub)), 
+                    if data(n1,n2), 
+                        CONN_x.Setup.conditions.values{nsub}{ncondition}{nses}{1}=0;
+                        CONN_x.Setup.conditions.values{nsub}{ncondition}{nses}{2}=inf;
+                    else
+                        CONN_x.Setup.conditions.values{nsub}{ncondition}{nses}{1}=[];
+                        CONN_x.Setup.conditions.values{nsub}{ncondition}{nses}{2}=[];
+                    end
+                end
+            end
+        end
+    end
+end
+
 end
 
 function conn_callbackdisplay_conditiondesignclick(pos,varargin)
